@@ -1,0 +1,22 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install & unit test
+        run: |
+          npm ci
+          npm test
+      - name: Build Docker image
+        run: docker build -t kampus-digital:${{ github.sha }} .
+      - name: Scan image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: kampus-digital:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: 1
